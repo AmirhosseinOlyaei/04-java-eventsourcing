@@ -3,6 +3,7 @@
 **Feature:** End-to-end event-sourced bank account with full CQRS — open, deposit, withdraw, close, and replay the entire history from events.
 
 ## Stack
+
 - Java 21 (sealed interfaces, records, pattern-matching `switch`, `--enable-preview`)
 - Spring Boot 3.4 (Web, Data JPA, Validation)
 - H2 in-memory (WAL; swap for Postgres in prod)
@@ -10,6 +11,7 @@
 - Maven
 
 ## Architecture
+
 ```
 domain/
   AccountEvent.java   ← sealed interface + 4 record variants (polymorphic JSON)
@@ -25,6 +27,7 @@ controller/
 ```
 
 ## CQRS + Event Sourcing flow
+
 ```
 POST /api/accounts
   → CommandService.openAccount()
@@ -42,12 +45,14 @@ GET /api/accounts/{id}/events
 ```
 
 ## Run
+
 ```bash
 mvn spring-boot:run
 # Open http://localhost:8080/h2-console  (url: jdbc:h2:mem:eventstore)
 ```
 
 ## Example walkthrough
+
 ```bash
 # Open an account
 curl -X POST http://localhost:8080/api/accounts \
@@ -72,6 +77,7 @@ curl -X DELETE "http://localhost:8080/api/accounts/{id}?reason=Switching+banks"
 ```
 
 ## Key design decisions
+
 - **Sealed interface + records** — events are exhaustive, immutable, serialisable
 - **Pattern-matching switch** — `apply()` is compiler-checked; adding a new event type forces handling everywhere
 - **Optimistic locking** — DB unique constraint on `(aggregate_id, sequence_number)` prevents double-write under concurrent load
